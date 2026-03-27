@@ -1,14 +1,57 @@
 # 미니 온라인 마켓
 
 Laravel 13 + Inertia.js + React 19로 구축한 이커머스 웹 애플리케이션입니다.
+상품 검색, 장바구니, 주문까지 이커머스의 핵심 쇼핑 플로우를 SPA(Single Page Application)로 구현한 풀스택 프로젝트입니다.
+
+## 이 프로젝트가 뭔가요?
+
+온라인 쇼핑몰의 **고객 측 핵심 기능**을 구현한 미니 프로젝트입니다.
+
+```
+홈페이지 → 상품 목록 (필터/정렬) → 상품 상세 → 장바구니 담기 → 주문하기 → 주문 완료
+```
+
+- 회원가입/로그인 후 상품을 검색하고, 장바구니에 담고, 배송 정보를 입력해서 주문합니다.
+- 비회원도 상품 목록과 상세를 둘러볼 수 있습니다.
+- 주문 시 재고가 자동으로 차감되고, 장바구니가 비워지며, 주문 내역에서 확인할 수 있습니다.
+- 모든 페이지 전환이 새로고침 없이 SPA처럼 동작합니다 (Inertia.js).
+
+## 라이브 데모
+
+> http://114.207.113.206:8000
+
+### 테스트 계정
+
+| 이메일 | 비밀번호 | 설명 |
+|---|---|---|
+| `test@example.com` | `password` | 테스트 유저 |
+| `user@example.com` | `password` | 일반 유저 |
+
+### 데모에서 해볼 수 있는 것
+
+1. 홈페이지에서 카테고리 클릭 → 해당 카테고리 상품만 필터링
+2. 상품 목록에서 가격 범위 필터, 정렬 변경
+3. 상품 상세에서 수량 선택 후 "장바구니 담기"
+4. 장바구니에서 수량 변경/삭제 후 "주문하기"
+5. 배송 정보 입력 후 주문 완료
+6. 주문 내역에서 주문 상세 확인
+
+---
 
 ## 주요 기능
 
-- **상품 관리**: 카테고리별 상품 목록, 가격/정렬 필터링, 페이지네이션
-- **장바구니**: 상품 추가/수량 변경/삭제, 재고 초과 방지, 실시간 수량 배지
-- **주문**: 배송 정보 입력, DB 트랜잭션(주문 생성+재고 차감+장바구니 비움), 주문 내역
-- **인증**: 회원가입/로그인/프로필 관리 (Laravel Breeze)
-- **반응형 UI**: Tailwind CSS, 모바일/태블릿/데스크톱 대응
+| 기능 | 설명 |
+|---|---|
+| **상품 목록** | 카테고리 필터, 가격 범위 필터, 정렬(최신순/가격순), 12개씩 페이지네이션 |
+| **상품 상세** | 상품 이미지, 설명, 재고 표시, 수량 선택(+/- 버튼), 소계 실시간 계산 |
+| **장바구니** | 상품 추가(중복 시 수량 증가), 수량 변경, 삭제, 재고 초과 방지, 총액 계산 |
+| **주문** | 배송 정보 입력, DB 트랜잭션(주문 생성 + 재고 차감 + 장바구니 비움), 주문 내역 |
+| **인증** | 회원가입, 로그인, 프로필 관리, 비로그인 시 장바구니/주문 접근 차단 |
+| **네비게이션** | 장바구니 아이콘 + 수량 배지, 주문 내역 링크, 반응형 모바일 메뉴 |
+| **토스트 알림** | 장바구니 담기/삭제/주문 완료 시 자동 사라지는 성공 메시지 |
+| **품절 처리** | 품절 상품은 빨간 "품절" 배지 + 장바구니 버튼 비활성화 |
+
+---
 
 ## 기술 스택
 
@@ -16,86 +59,205 @@ Laravel 13 + Inertia.js + React 19로 구축한 이커머스 웹 애플리케이
 |---|---|
 | Backend | Laravel 13.x, PHP 8.3+ |
 | Frontend | React 19, Inertia.js 2, Tailwind CSS 4, Vite 8 |
-| Database | SQLite (개발) |
+| Database | SQLite |
 | 인증 | Laravel Breeze (Inertia + React) |
+
+---
 
 ## 설치 방법
 
+### 1. 사전 요구사항
+
+- PHP 8.3 이상
+- Composer 2.x
+- Node.js 18 이상 + npm
+- SQLite
+
+### 2. 프로젝트 클론 및 설정
+
 ```bash
-git clone <repo-url>
+git clone https://github.com/kagla/mini-online-market-inertia.git
 cd mini-online-market-inertia
 
+# PHP 의존성 설치
 composer install
+
+# 환경 설정
 cp .env.example .env
 php artisan key:generate
-
-touch database/database.sqlite
-php artisan migrate
-php artisan db:seed
-
-npm install --legacy-peer-deps
-npm run build
-
-php artisan serve
 ```
 
-## 테스트 계정
+### 3. 데이터베이스 설정
 
-| 이메일 | 비밀번호 | 역할 |
-|---|---|---|
-| test@example.com | password | 테스트 유저 |
-| user@example.com | password | 일반 유저 |
+```bash
+# SQLite 파일 생성
+touch database/database.sqlite
+
+# 테이블 생성
+php artisan migrate
+
+# 테스트 데이터 삽입 (카테고리 5개, 상품 23개, 사용자 2명)
+php artisan db:seed
+```
+
+### 4. 프론트엔드 빌드
+
+```bash
+npm install --legacy-peer-deps
+npm run build
+```
+
+### 5. 서버 실행
+
+```bash
+php artisan serve
+# → http://localhost:8000
+```
+
+### 6. 데이터 초기화 (필요 시)
+
+```bash
+php artisan migrate:fresh --seed
+```
+
+---
+
+## 사용법
+
+### 비회원
+
+1. 홈페이지(`/`)에서 인기 상품과 카테고리를 확인합니다.
+2. **상품 목록**(`/products`)에서 카테고리 필터, 가격 범위, 정렬을 활용합니다.
+3. **상품 상세**에서 상품 정보, 재고, 가격을 확인합니다.
+4. "장바구니 담기" 클릭 시 로그인 페이지로 이동합니다.
+
+### 회원가입 / 로그인
+
+1. 우측 상단 **회원가입** 클릭 → 이름, 이메일, 비밀번호 입력
+2. 가입 완료 후 자동 로그인 → 대시보드로 이동
+3. 이후 방문 시 **로그인**으로 접속
+
+### 상품 검색 및 필터링
+
+1. 상단 메뉴 **상품 목록** 클릭
+2. 좌측 사이드바에서 **카테고리** 선택 (전자제품, 의류, 도서, 식품, 생활용품)
+3. **가격 범위** 입력 (최소/최대) → "적용" 클릭
+4. 우측 상단 드롭다운에서 **정렬** 변경 (최신순, 낮은 가격순, 높은 가격순)
+5. 필터 조합 가능 — "필터 초기화"로 전체 해제
+
+### 장바구니
+
+1. 상품 목록의 **"장바구니 담기"** 버튼 클릭 (1개 추가)
+2. 상품 상세에서 **수량 선택 후 "장바구니 담기"** 클릭
+3. 같은 상품을 다시 담으면 **수량이 자동 증가**됩니다
+4. 재고보다 많이 담을 수 없습니다 (에러 메시지 표시)
+5. 상단 네비게이션의 **장바구니 배지**(빨간 숫자)로 현재 수량 확인
+6. 장바구니 페이지에서:
+   - **-/+** 버튼 또는 직접 입력으로 수량 변경
+   - **삭제** 버튼으로 상품 제거
+   - 우측 사이드바에서 총 금액 확인
+
+### 주문하기
+
+1. 장바구니에서 **"주문하기"** 클릭
+2. 주문 페이지에서 좌측의 주문 상품 목록 확인
+3. **배송 정보 입력**:
+   - 받는 사람 이름
+   - 연락처
+   - 배송 주소
+4. 우측 사이드바에서 **결제 요약** 확인 후 **"결제하기"** 클릭
+5. 주문이 완료되면:
+   - 주문 상품의 **재고가 자동 차감**됩니다
+   - **장바구니가 비워**집니다
+   - **주문 상세 페이지**로 이동합니다
+6. 녹색 체크 아이콘과 함께 "주문이 완료되었습니다!" 메시지가 표시됩니다
+
+### 주문 내역
+
+1. 상단 메뉴 **주문 내역** 클릭
+2. 주문 카드 목록에서 확인:
+   - 주문 번호, 주문 일시
+   - 대표 상품명 + "외 N개"
+   - 총 금액
+   - 주문 상태 배지 (주문 접수 → 처리 중 → 배송 중 → 배송 완료)
+3. **"상세보기"** 클릭 → 주문 상품, 배송 정보, 결제 금액 확인
+4. 다른 사용자의 주문에 접근하면 403 에러
+
+### 대시보드
+
+로그인 후 대시보드에서:
+- **환영 메시지** ("안녕하세요, {이름}님!")
+- **바로가기 카드** 3개: 전체 상품 보기, 장바구니, 주문 내역
+- **최근 주문** 요약 (최근 3건)
+
+---
 
 ## 시드 데이터
 
-- 카테고리 5개: 전자제품, 의류, 도서, 식품, 생활용품
-- 상품 23개 (다양한 가격대, 3개 품절 상품 포함)
-- 테스트 사용자 2명
+| 카테고리 | 상품 수 | 가격 범위 | 품절 |
+|---|---:|---|---|
+| 전자제품 | 5 | 35,000원 ~ 489,000원 | USB-C 멀티 허브 |
+| 의류 | 4 | 79,000원 ~ 159,000원 | 아디다스 트레이닝 셋업 |
+| 도서 | 5 | 28,000원 ~ 45,000원 | - |
+| 식품 | 4 | 25,000원 ~ 89,000원 | 프리미엄 견과류 믹스 |
+| 생활용품 | 5 | 18,000원 ~ 499,000원 | - |
+| **합계** | **23** | **18,000원 ~ 499,000원** | **3개 품절** |
+
+---
 
 ## 프로젝트 구조
 
 ```
 app/
   Http/Controllers/
-    ProductController    # 상품 목록/상세 (필터링, 정렬, 페이지네이션)
-    CartController       # 장바구니 CRUD (재고 검증)
-    OrderController      # 주문 생성/조회 (DB 트랜잭션)
+    ProductController      # 상품 목록/상세 (카테고리/가격/정렬 필터, 페이지네이션)
+    CartController         # 장바구니 CRUD (재고 검증, 수량 증가, unique index)
+    OrderController        # 주문 생성/조회 (DB 트랜잭션, 권한 체크)
   Models/
-    Category             # 카테고리 (hasMany products)
-    Product              # 상품 (스코프: inStock, byCategory, priceRange)
-    CartItem             # 장바구니 (subtotal 접근자, unique index)
-    Order                # 주문 (status: pending→processing→shipped→delivered)
-    OrderItem            # 주문 상품 (주문 시점 스냅샷)
+    Category               # 카테고리 (hasMany products)
+    Product                # 상품 (스코프: inStock, byCategory, priceRange)
+    CartItem               # 장바구니 (subtotal 접근자, user+product unique)
+    Order                  # 주문 (status: pending→processing→shipped→delivered)
+    OrderItem              # 주문 상품 (주문 시점 상품명/가격 스냅샷)
+    User                   # 사용자 (cartItems, orders 관계)
+  Http/Middleware/
+    HandleInertiaRequests  # cartCount, flash.success 공유 데이터
 
 resources/js/
   Pages/
-    Welcome.jsx          # 홈페이지 (히어로, 카테고리, 인기상품)
-    Dashboard.jsx        # 대시보드 (최근 주문, 바로가기)
+    Welcome.jsx            # 홈페이지 (히어로, 카테고리 바로가기, 인기상품 4개)
+    Dashboard.jsx          # 대시보드 (환영 메시지, 최근 주문, 바로가기)
     Products/
-      Index.jsx          # 상품 목록 (그리드, 필터, 정렬, 페이지네이션)
-      Show.jsx           # 상품 상세 (수량 선택, 장바구니 담기)
+      Index.jsx            # 상품 목록 (3열 그리드, 사이드바 필터, 정렬, 페이지네이션)
+      Show.jsx             # 상품 상세 (이미지, 수량 ±, 소계 실시간 계산, 장바구니)
     Cart/
-      Index.jsx          # 장바구니 (수량 변경, 삭제, 주문하기)
+      Index.jsx            # 장바구니 (수량 변경, 삭제, 주문 요약 사이드바)
     Orders/
-      Create.jsx         # 주문 폼 (배송 정보 입력)
-      Show.jsx           # 주문 상세 (상품/배송/금액)
-      Index.jsx          # 주문 내역
+      Create.jsx           # 주문 폼 (배송 정보 입력, 상품 목록, 결제 요약)
+      Show.jsx             # 주문 상세 (완료 메시지, 상품/배송/금액, 상태 배지)
+      Index.jsx            # 주문 내역 (카드 목록, 상태 배지, 페이지네이션)
   Components/
-    Toast.jsx            # 성공 토스트 메시지
+    Toast.jsx              # 성공 토스트 (3초 자동 사라짐, 슬라이드 애니메이션)
   Layouts/
-    AuthenticatedLayout  # 인증된 사용자 레이아웃 (네비게이션, 장바구니 배지)
+    AuthenticatedLayout    # 네비게이션 (상품 목록, 주문 내역, 장바구니 배지)
 ```
+
+---
 
 ## 주요 URL
 
-| URL | 설명 |
-|---|---|
-| / | 홈페이지 (비로그인 접근 가능) |
-| /products | 상품 목록 (비로그인 접근 가능) |
-| /products/{id} | 상품 상세 (비로그인 접근 가능) |
-| /cart | 장바구니 (로그인 필요) |
-| /orders | 주문 내역 (로그인 필요) |
-| /orders/create | 주문하기 (로그인 필요) |
+| URL | 인증 | 설명 |
+|---|---|---|
+| `/` | 불필요 | 홈페이지 (히어로, 카테고리, 인기상품) |
+| `/products` | 불필요 | 상품 목록 (필터, 정렬, 페이지네이션) |
+| `/products/{id}` | 불필요 | 상품 상세 (수량 선택, 장바구니 담기) |
+| `/cart` | **필요** | 장바구니 (수량 변경, 삭제, 주문하기) |
+| `/orders/create` | **필요** | 주문 폼 (배송 정보 입력, 결제) |
+| `/orders` | **필요** | 주문 내역 |
+| `/orders/{id}` | **필요** | 주문 상세 (본인 주문만) |
+| `/dashboard` | **필요** | 대시보드 (최근 주문, 바로가기) |
+
+---
 
 ## ERD
 
@@ -104,3 +266,19 @@ categories 1──N products 1──N cart_items N──1 users
                     │                        │
                     └──N order_items N──1 orders
 ```
+
+### 테이블 상세
+
+| 테이블 | 주요 컬럼 | 설명 |
+|---|---|---|
+| `categories` | name, slug | 상품 카테고리 |
+| `products` | category_id, name, price, stock_quantity, image_url | 상품 (재고 관리) |
+| `cart_items` | user_id, product_id, quantity | 장바구니 (user+product unique) |
+| `orders` | user_id, total_amount, shipping_*, status | 주문 |
+| `order_items` | order_id, product_id, product_name, product_price, quantity | 주문 상품 스냅샷 |
+
+---
+
+## 라이선스
+
+MIT License
